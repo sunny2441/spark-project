@@ -1,0 +1,151 @@
+
+F:\sunny_spark>python scripts/run_pipeline.py
+============================================================
+  Census BigData ML Pipeline — Full Execution
+============================================================
+  Spark config loaded: Census_BigData_Pipeline
+  Master: local[*]
+
+============================================================
+  STEP: Unit & Integration Tests
+  Command: pytest tests/test_pipeline.py -v
+============================================================
+============================================================================== test session starts ===============================================================================
+platform win32 -- Python 3.11.5, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\lalit\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: F:\sunny_spark
+plugins: anyio-4.10.0, dash-3.3.0
+collected 18 items
+
+tests/test_pipeline.py::TestDataIngestion::test_csv_file_exists PASSED                                                                                                      [  5%]
+tests/test_pipeline.py::TestDataIngestion::test_csv_file_size PASSED                                                                                                        [ 11%]
+tests/test_pipeline.py::TestDataIngestion::test_dataframe_columns PASSED                                                                                                    [ 16%]
+tests/test_pipeline.py::TestDataIngestion::test_dataframe_row_count PASSED                                                                                                  [ 22%]
+tests/test_pipeline.py::TestFeatureEngineering::test_selected_features_exist PASSED                                                                                         [ 27%]
+tests/test_pipeline.py::TestFeatureEngineering::test_label_creation PASSED                                                                                                  [ 33%]
+tests/test_pipeline.py::TestFeatureEngineering::test_vector_assembler PASSED                                                                                                [ 38%]
+tests/test_pipeline.py::TestFeatureEngineering::test_standard_scaler PASSED                                                                                                 [ 44%]
+tests/test_pipeline.py::TestFeatureEngineering::test_null_drop PASSED                                                                                                       [ 50%]
+tests/test_pipeline.py::TestModelTraining::test_logistic_regression_runs PASSED                                                                                             [ 55%]
+tests/test_pipeline.py::TestModelTraining::test_random_forest_runs PASSED                                                                                                   [ 61%]
+tests/test_pipeline.py::TestModelTraining::test_train_test_split PASSED                                                                                                     [ 66%]
+tests/test_pipeline.py::TestModelTraining::test_cross_validator_builds PASSED                                                                                               [ 72%]
+tests/test_pipeline.py::TestEvaluation::test_evaluator_runs PASSED                                                                                                          [ 77%]
+tests/test_pipeline.py::TestEvaluation::test_multiclass_evaluator PASSED                                                                                                    [ 83%]
+tests/test_pipeline.py::TestOutputPaths::test_output_dirs_creatable PASSED                                                                                                  [ 88%]
+tests/test_pipeline.py::TestOutputPaths::test_config_file_exists PASSED                                                                                                     [ 94%]
+tests/test_pipeline.py::TestOutputPaths::test_schema_file_exists PASSED                                                                                                     [100%]
+
+============================================================================== 18 passed in 33.64s ===============================================================================
+
+  Tests PASSED in 34.90s
+
+============================================================
+  STEP: Data Ingestion & Parquet Storage
+  Notebook: notebooks/1_data_ingestion.ipynb
+============================================================
+SUCCESS: The process with PID 10428 (child process of PID 49596) has been terminated.
+SUCCESS: The process with PID 49596 (child process of PID 14624) has been terminated.
+SUCCESS: The process with PID 14624 (child process of PID 3524) has been terminated.
+  COMPLETED in 219.46s
+[runner] Executing: notebooks/1_data_ingestion.ipynb
+[runner] Done. Output: notebooks/1_data_ingestion.nbconvert.ipynb
+
+============================================================
+  STEP: Feature Engineering & EDA
+  Notebook: notebooks/2_feature_engineering.ipynb
+============================================================
+  COMPLETED in 111.00s
+[runner] Executing: notebooks/2_feature_engineering.ipynb
+[runner] Done. Output: notebooks/2_feature_engineering.nbconvert.ipynb
+
+============================================================
+  STEP: Model Training & MLflow Tracking
+  Notebook: notebooks/3_model_training.ipynb
+============================================================
+  COMPLETED in 306.62s
+[runner] Executing: notebooks/3_model_training.ipynb
+[runner] Done. Output: notebooks/3_model_training.nbconvert.ipynb
+
+============================================================
+  STEP: Evaluation & SHAP Explainability
+  Notebook: notebooks/4_evaluation.ipynb
+============================================================
+  COMPLETED in 407.95s
+[runner] Executing: notebooks/4_evaluation.ipynb
+[runner] Done. Output: notebooks/4_evaluation.nbconvert.ipynb
+
+============================================================
+  STEP: Performance Profiler
+  Script: scripts/performance_profiler.py
+============================================================
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+============================================================
+  Census BigData ML — Performance Profiler
+============================================================
+
+  System Baseline:
+    cpu_percent: 11.4
+    memory_used_gb: 27.644973754882812
+    memory_total_gb: 63.45771789550781
+    memory_percent: 43.6
+    disk_usage_percent: 20.0
+
+  [Prepared Dataset] Partition Profile:
+    Partitions:            24
+    Total Rows:            1,488,819
+    Avg Rows/Partition:    62,034
+
+============================================================
+  Strong Scaling Test
+============================================================
+  Partitions=  50: 1.88s | CPU=  7.8% | RAM=28.3GB
+  Partitions= 100: 1.32s | CPU=  8.8% | RAM=28.7GB
+  Partitions= 200: 1.37s | CPU= 14.6% | RAM=28.8GB
+  Partitions= 400: 1.15s | CPU=  8.4% | RAM=28.1GB
+
+============================================================
+  Weak Scaling Test
+============================================================
+  Fraction=25%, Partitions=50: 1.04s (371,954 rows)
+  Fraction=50%, Partitions=100: 1.02s (744,671 rows)
+  Fraction=75%, Partitions=150: 1.49s (1,116,769 rows)
+  Fraction=100%, Partitions=200: 1.74s (1,488,819 rows)
+
+  Scalability charts saved to scalability_profile.png
+
+============================================================
+  Profiling Summary
+============================================================
+
+  Strong Scaling:
+      50 partitions → 1.88s
+     100 partitions → 1.32s
+     200 partitions → 1.37s
+     400 partitions → 1.15s
+
+  Weak Scaling:
+     25% data,  50 partitions → 1.04s (371,954 rows)
+     50% data, 100 partitions → 1.02s (744,671 rows)
+     75% data, 150 partitions → 1.49s (1,116,769 rows)
+    100% data, 200 partitions → 1.74s (1,488,819 rows)
+
+  Profiling complete.
+
+  Profiler COMPLETED in 24.70s
+
+============================================================
+  Pipeline Summary
+============================================================
+  [PASS]  Tests (pytest)                                34.90s
+  [PASS]  Data Ingestion & Parquet Storage              219.46s
+  [PASS]  Feature Engineering & EDA                     111.00s
+  [PASS]  Model Training & MLflow Tracking              306.62s
+  [PASS]  Evaluation & SHAP Explainability              407.95s
+  [PASS]  Performance Profiler                          24.70s
+
+  Total pipeline time: 1104.65s
+============================================================
+
+  All steps completed successfully!

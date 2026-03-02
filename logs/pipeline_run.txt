@@ -1,0 +1,205 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\lalit\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: F:\sunny_spark
+plugins: anyio-4.10.0, dash-3.3.0
+collecting ... collected 18 items
+
+tests/test_pipeline.py::TestDataIngestion::test_csv_file_exists PASSED   [  5%]
+tests/test_pipeline.py::TestDataIngestion::test_csv_file_size PASSED     [ 11%]
+tests/test_pipeline.py::TestDataIngestion::test_dataframe_columns PASSED [ 16%]
+tests/test_pipeline.py::TestDataIngestion::test_dataframe_row_count PASSED [ 22%]
+tests/test_pipeline.py::TestFeatureEngineering::test_selected_features_exist PASSED [ 27%]
+tests/test_pipeline.py::TestFeatureEngineering::test_label_creation PASSED [ 33%]
+tests/test_pipeline.py::TestFeatureEngineering::test_vector_assembler PASSED [ 38%]
+tests/test_pipeline.py::TestFeatureEngineering::test_standard_scaler PASSED [ 44%]
+tests/test_pipeline.py::TestFeatureEngineering::test_null_drop PASSED    [ 50%]
+tests/test_pipeline.py::TestModelTraining::test_logistic_regression_runs PASSED [ 55%]
+tests/test_pipeline.py::TestModelTraining::test_random_forest_runs PASSED [ 61%]
+tests/test_pipeline.py::TestModelTraining::test_train_test_split PASSED  [ 66%]
+tests/test_pipeline.py::TestModelTraining::test_cross_validator_builds PASSED [ 72%]
+tests/test_pipeline.py::TestEvaluation::test_evaluator_runs PASSED       [ 77%]
+tests/test_pipeline.py::TestEvaluation::test_multiclass_evaluator PASSED [ 83%]
+tests/test_pipeline.py::TestOutputPaths::test_output_dirs_creatable PASSED [ 88%]
+tests/test_pipeline.py::TestOutputPaths::test_config_file_exists PASSED  [ 94%]
+tests/test_pipeline.py::TestOutputPaths::test_schema_file_exists PASSED  [100%]
+
+============================= 18 passed in 49.55s =============================
+SUCCESS: The process with PID 47928 (child process of PID 36576) has been terminated.
+SUCCESS: The process with PID 36576 (child process of PID 39696) has been terminated.
+SUCCESS: The process with PID 39696 (child process of PID 19784) has been terminated.
+python : Setting default log level to "WARN".
+At line:1 char:1
++ python scripts/run_pipeline.py 2>&1 | Out-String | Set-Content "f:\su ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Setting default log level to "WARN".:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+[Stage 1:>                                                        (0 + 24) / 24]
+
+                                                                                
+
+[Stage 4:====>                                                    (2 + 22) / 24]
+
+                                                                                
+
+[Stage 10:==>                                                     (1 + 23) / 24]
+
+                                                                                
+
+[Stage 16:==>                                                     (1 + 23) / 24]
+
+[Stage 16:====>                                                   (2 + 22) / 24]
+
+[Stage 16:==============>                                         (6 + 18) / 24]
+
+                                                                                
+
+[Stage 24:===================================>                 (268 + 25) / 400]
+
+                                                                                
+
+[Stage 28:==================>                                     (8 + 16) / 24]
+
+                                                                                
+
+[Stage 34:=========>                                              (4 + 20) / 24]
+
+[Stage 34:==============>                                         (6 + 18) / 24]
+
+                                                                                
+
+[Stage 40:====>                                                   (2 + 22) / 24]
+
+[Stage 40:=========>                                              (4 + 20) / 24]
+
+[Stage 40:===========>                                            (5 + 19) / 24]
+
+                                                                                
+
+[Stage 46:>                                                       (0 + 24) / 24]
+
+[Stage 46:==>                                                     (1 + 23) / 24]
+
+                                                                                
+Traceback (most recent call last):
+  File "F:\sunny_spark\scripts\performance_profiler.py", line 225, in <module>
+============================================================
+  Census BigData ML ù Performance Profiler
+============================================================
+
+  System Baseline:
+    cpu_percent: 10.0
+    memory_used_gb: 28.98504638671875
+    memory_total_gb: 63.45771789550781
+    memory_percent: 45.7
+    disk_usage_percent: 20.3
+
+  [Prepared Dataset] Partition Profile:
+    Partitions:            24
+    Total Rows:            1,488,819
+    Avg Rows/Partition:    62,034
+
+============================================================
+  Strong Scaling Test
+============================================================
+  Partitions=  50: 1.65s | CPU= 18.1% | RAM=29.6GB
+  Partitions= 100: 0.99s | CPU= 15.2% | RAM=29.8GB
+  Partitions= 200: 1.87s | CPU= 15.2% | RAM=30.1GB
+  Partitions= 400: 1.43s | CPU= 20.0% | RAM=30.3GB
+
+============================================================
+  Weak Scaling Test
+============================================================
+  Fraction=25%, Partitions=50: 1.01s (371,954 rows)
+  Fraction=50%, Partitions=100: 1.38s (744,671 rows)
+  Fraction=75%, Partitions=150: 1.69s (1,116,769 rows)
+  Fraction=100%, Partitions=200: 1.84s (1,488,819 rows)
+
+  Scalability charts saved to scalability_profile.png
+
+============================================================
+  Profiling Summary
+============================================================
+
+  Strong Scaling:
+    main()
+  File "F:\sunny_spark\scripts\performance_profiler.py", line 215, in main
+    print(f"    {r['num_partitions']:>4} partitions \u2192 {r['execution_time_sec']:.2f}s")
+  File "C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 20: character maps to 
+<undefined>
+============================================================
+  Census BigData ML Pipeline ù Full Execution
+============================================================
+  Spark config loaded: Census_BigData_Pipeline
+  Master: local[*]
+
+============================================================
+  STEP: Unit & Integration Tests
+  Command: pytest tests/test_pipeline.py -v
+============================================================
+
+  Tests PASSED in 50.80s
+
+============================================================
+  STEP: Data Ingestion & Parquet Storage
+  Notebook: notebooks/1_data_ingestion.ipynb
+============================================================
+  COMPLETED in 197.77s
+[runner] Executing: notebooks/1_data_ingestion.ipynb
+[runner] Done. Output: notebooks/1_data_ingestion.nbconvert.ipynb
+
+============================================================
+  STEP: Feature Engineering & EDA
+  Notebook: notebooks/2_feature_engineering.ipynb
+============================================================
+  COMPLETED in 114.31s
+[runner] Executing: notebooks/2_feature_engineering.ipynb
+[runner] Done. Output: notebooks/2_feature_engineering.nbconvert.ipynb
+
+============================================================
+  STEP: Model Training & MLflow Tracking
+  Notebook: notebooks/3_model_training.ipynb
+============================================================
+  COMPLETED in 313.80s
+[runner] Executing: notebooks/3_model_training.ipynb
+[runner] Done. Output: notebooks/3_model_training.nbconvert.ipynb
+
+============================================================
+  STEP: Evaluation & SHAP Explainability
+  Notebook: notebooks/4_evaluation.ipynb
+============================================================
+  COMPLETED in 523.00s
+[runner] Executing: notebooks/4_evaluation.ipynb
+[runner] Done. Output: notebooks/4_evaluation.nbconvert.ipynb
+
+============================================================
+  STEP: Performance Profiler
+  Script: scripts/performance_profiler.py
+============================================================
+
+  Profiler FAILED in 25.62s
+
+============================================================
+  Pipeline Summary
+============================================================
+  [PASS]  Tests (pytest)                                50.80s
+  [PASS]  Data Ingestion & Parquet Storage              197.77s
+  [PASS]  Feature Engineering & EDA                     114.31s
+  [PASS]  Model Training & MLflow Tracking              313.80s
+  [PASS]  Evaluation & SHAP Explainability              523.00s
+  [FAIL]  Performance Profiler                          25.62s
+
+  Total pipeline time: 1225.31s
+============================================================
+
+  Failed steps: Performance Profiler
+SUCCESS: The process with PID 52988 (child process of PID 35428) has been terminated.
+SUCCESS: The process with PID 35428 (child process of PID 21516) has been terminated.
+SUCCESS: The process with PID 21516 (child process of PID 2540) has been terminated.
+

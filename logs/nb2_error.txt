@@ -1,0 +1,413 @@
+python : Setting default log level to "WARN".
+At line:1 char:1
++ python scripts/_run_notebook.py notebooks/2_feature_engineering.ipynb ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Setting default log level to "WARN".:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+[Stage 1:>                                                        (0 + 24) / 24]
+
+                                                                                
+26/02/28 22:04:20 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. 
+This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 4:>                                                        (0 + 24) / 24]
+
+[Stage 4:==>                                                      (1 + 23) / 24]
+
+[Stage 4:================================>                       (14 + 10) / 24]
+
+                                                                                
+
+[Stage 13:>                                                       (0 + 24) / 24]
+
+[Stage 13:===========>                                            (5 + 19) / 24]
+
+[Stage 15:====================================>                (136 + 24) / 200]
+
+[Stage 17:>                                                      (0 + 24) / 200]
+
+[Stage 17:======>                                               (25 + 24) / 200]
+
+[Stage 17:============>                                         (47 + 24) / 200]
+
+[Stage 17:======================>                               (85 + 25) / 200]
+
+[Stage 17:=============================>                       (113 + 24) / 200]
+
+[Stage 17:========================================>            (153 + 24) / 200]
+
+                                                                                
+
+[Stage 32:=========================================>           (156 + 24) / 200]
+
+                                                                                
+
+[Stage 37:========>                                             (32 + 24) / 200]
+
+[Stage 37:=========================>                            (94 + 24) / 200]
+
+                                                                                
+
+[Stage 141:>                                                      (0 + 24) / 24]
+
+                                                                                
+
+[Stage 147:>                                                      (0 + 24) / 24]
+
+                                                                                
+ERROR: The process "46876" not found.
+[runner] Executing: notebooks/2_feature_engineering.ipynb
+Traceback (most recent call last):
+  File 
+"C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\jupyter_core\utils\__init__.py", line 
+154, in wrapped
+    asyncio.get_running_loop()
+RuntimeError: no running event loop
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "F:\sunny_spark\scripts\_run_notebook.py", line 56, in <module>
+    run(sys.argv[1])
+  File "F:\sunny_spark\scripts\_run_notebook.py", line 42, in run
+    ep.preprocess(nb, {"metadata": {"path": os.getcwd()}})
+  File 
+"C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\nbconvert\preprocessors\execute.py", 
+line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File 
+"C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\nbconvert\preprocessors\execute.py", 
+line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\jupyter_core\utils\__init__.py", line 
+158, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\asyncio\base_events.py", line 653, in 
+run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\nbclient\client.py", line 
+1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "C:\Users\lalit\AppData\Local\Programs\Python\Python311\Lib\site-packages\nbclient\client.py", line 918, 
+in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+
+# ============================================================
+# Custom MLlib Transformer ù AgeGroupTransformer
+# REQUIREMENT: "Custom transformer implementation for domain-specific features"
+# Maps raw AGEP (age 0-99) into 5 ordinal age-group buckets.
+# Implemented as a proper MLlib Transformer subclass so it can be
+# embedded inside a PySpark Pipeline and serialized with Pipeline.save().
+# ============================================================
+
+from pyspark.ml import Transformer
+from pyspark.ml.param.shared import HasInputCol, HasOutputCol, Param, Params, TypeConverters
+from pyspark.ml.util import DefaultParamsReadable, DefaultParamsWritable
+from pyspark.sql.functions import when, col
+from pyspark.sql import DataFrame
+from pyspark import keyword_only
+
+
+class AgeGroupTransformer(
+    Transformer,
+    HasInputCol,
+    HasOutputCol,
+    DefaultParamsReadable,
+    DefaultParamsWritable
+):
+    """
+    Custom MLlib Transformer that bins age (AGEP) into 5 ordinal groups:
+        0 = Youth     (< 25)
+        1 = Young Adult (25-34)
+        2 = Mid Career  (35-49)
+        3 = Senior Worker (50-64)
+        4 = Retirement Age (65+)
+
+    Satisfies the assignment requirement for a domain-specific custom transformer
+    that is serialisable, pipeline-compatible, and captures a meaningful
+    non-linear demographic pattern that raw age does not express linearly.
+    """
+
+    @keyword_only
+    def __init__(self, inputCol: str = "AGEP", outputCol: str = "age_group"):
+        super(AgeGroupTransformer, self).__init__()
+        self._setDefault(inputCol="AGEP", outputCol="age_group")
+        kwargs = self._input_kwargs
+        self._set(**kwargs)
+
+    @keyword_only
+    def setParams(self, inputCol: str = "AGEP", outputCol: str = "age_group"):
+        kwargs = self._input_kwargs
+        return self._set(**kwargs)
+
+    def _transform(self, dataset: DataFrame) -> DataFrame:
+        input_col  = self.getInputCol()
+        output_col = self.getOutputCol()
+        return dataset.withColumn(
+            output_col,
+            when(col(input_col) < 25,  0.0)
+            .when(col(input_col) < 35, 1.0)
+            .when(col(input_col) < 50, 2.0)
+            .when(col(input_col) < 65, 3.0)
+            .otherwise(4.0)
+        )
+
+
+# \u2500\u2500 Apply the custom transformer \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u
+2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+age_transformer = AgeGroupTransformer(inputCol="AGEP", outputCol="age_group")
+df = age_transformer.transform(df)
+
+# Verify output distribution
+print("AgeGroupTransformer applied.  age_group distribution:")
+df.groupBy("age_group").count().orderBy("age_group").show()
+
+# Serialise the transformer (MLlib-compatible save/load)
+import os
+os.makedirs("saved_models/custom_transformers", exist_ok=True)
+age_transformer.save("saved_models/custom_transformers/AgeGroupTransformer")
+print("AgeGroupTransformer saved to saved_models/custom_transformers/AgeGroupTransformer")
+
+# Reload to verify round-trip
+age_transformer_loaded = AgeGroupTransformer.load(
+    "saved_models/custom_transformers/AgeGroupTransformer"
+)
+print(f"Reloaded transformer inputCol='{age_transformer_loaded.getInputCol()}', "
+      f"outputCol='{age_transformer_loaded.getOutputCol()}'")
+
+------------------
+
+----- stdout -----
+AgeGroupTransformer applied.  age_group distribution:
+----- stdout -----
++---------+------+
+|age_group| count|
++---------+------+
+|      0.0|207713|
+|      1.0|206069|
+|      2.0|312023|
+|      3.0|345355|
+|      4.0|417659|
++---------+------+
+------------------
+
+[31m---------------------------------------------------------------------------[39m
+[31mPy4JJavaError[39m                             Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[6][39m[32m, line 73[39m
+[32m     71[39m [38;5;28;01mimport[39;00m[38;5;250m [39m[34;01mos[39;00m
+[32m     72[39m os.makedirs([33m"[39m[33msaved_models/custom_transformers[39m[33m"[39m, 
+exist_ok=[38;5;28;01mTrue[39;00m)
+[32m---> [39m[32m73[39m [43mage_transformer[49m[43m.[49m[43msave[49m[43m([49m[33;43m"[39;49m[33;4
+3msaved_models/custom_transformers/AgeGroupTransformer[39;49m[33;43m"[39;49m[43m)[49m
+[32m     74[39m [38;5;28mprint[39m([33m"[39m[33mAgeGroupTransformer saved to 
+saved_models/custom_transformers/AgeGroupTransformer[39m[33m"[39m)
+[32m     76[39m [38;5;66;03m# Reload to verify round-trip[39;00m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\ml\util.py:262[39m, in 
+[36mMLWritable.save[39m[34m(self, path)[39m
+[32m    260[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34msave[39m([38;5;28mself[39m, path: 
+[38;5;28mstr[39m) -> [38;5;28;01mNone[39;00m:
+[32m    261[39m [38;5;250m    [39m[33;03m"""Save this ML instance to the given path, a shortcut of 
+'write().save(path)'."""[39;00m
+[32m--> [39m[32m262[39m     [38;5;28;43mself[39;49m[43m.[49m[43mwrite[49m[43m([49m[43m)[49m[43m.
+[49m[43msave[49m[43m([49m[43mpath[49m[43m)[49m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\ml\util.py:156[39m, in 
+[36mMLWriter.save[39m[34m(self, path)[39m
+[32m    154[39m [38;5;28;01mif[39;00m [38;5;28mself[39m.shouldOverwrite:
+[32m    155[39m     [38;5;28mself[39m._handleOverwrite(path)
+[32m--> [39m[32m156[39m 
+[38;5;28;43mself[39;49m[43m.[49m[43msaveImpl[49m[43m([49m[43mpath[49m[43m)[49m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\ml\util.py:426[39m, in 
+[36mDefaultParamsWriter.saveImpl[39m[34m(self, path)[39m
+[32m    425[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34msaveImpl[39m([38;5;28mself[39m, path: 
+[38;5;28mstr[39m) -> [38;5;28;01mNone[39;00m:
+[32m--> [39m[32m426[39m     [43mDefaultParamsWriter[49m[43m.[49m[43msaveMetadata[49m[43m([49m[38;5;
+28;43mself[39;49m[43m.[49m[43minstance[49m[43m,[49m[43m [49m[43mpath[49m[43m,[49m[43m 
+[49m[38;5;28;43mself[39;49m[43m.[49m[43msc[49m[43m)[49m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\ml\util.py:466[39m, in 
+[36mDefaultParamsWriter.saveMetadata[39m[34m(instance, path, sc, extraMetadata, paramMap)[39m
+[32m    462[39m metadataPath = os.path.join(path, [33m"[39m[33mmetadata[39m[33m"[39m)
+[32m    463[39m metadataJson = DefaultParamsWriter._get_metadata_to_save(
+[32m    464[39m     instance, sc, extraMetadata, paramMap
+[32m    465[39m )
+[32m--> [39m[32m466[39m [43msc[49m[43m.[49m[43mparallelize[49m[43m([49m[43m[[49m[43mmetadataJson
+[49m[43m][49m[43m,[49m[43m 
+[49m[32;43m1[39;49m[43m)[49m[43m.[49m[43msaveAsTextFile[49m[43m([49m[43mmetadataPath[49m[43m)[49m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\rdd.py:3425[39m, in 
+[36mRDD.saveAsTextFile[39m[34m(self, path, compressionCodecClass)[39m
+[32m   3423[39m     keyed._jrdd.map([38;5;28mself[39m.ctx._jvm.BytesToString()).saveAsTextFile(path, 
+compressionCodec)
+[32m   3424[39m [38;5;28;01melse[39;00m:
+[32m-> [39m[32m3425[39m     [43mkeyed[49m[43m.[49m[43m_jrdd[49m[43m.[49m[43mmap[49m[43m([49m[38
+;5;28;43mself[39;49m[43m.[49m[43mctx[49m[43m.[49m[43m_jvm[49m[43m.[49m[43mBytesToString[49m[43m([
+49m[43m)[49m[43m)[49m[43m.[49m[43msaveAsTextFile[49m[43m([49m[43mpath[49m[43m)[49m
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\py4j\java_gateway.py:1322[39m, 
+in [36mJavaMember.__call__[39m[34m(self, *args)[39m
+[32m   1316[39m command = proto.CALL_COMMAND_NAME +\
+[32m   1317[39m     [38;5;28mself[39m.command_header +\
+[32m   1318[39m     args_command +\
+[32m   1319[39m     proto.END_COMMAND_PART
+[32m   1321[39m answer = [38;5;28mself[39m.gateway_client.send_command(command)
+[32m-> [39m[32m1322[39m return_value = [43mget_return_value[49m[43m([49m
+[32m   1323[39m [43m    [49m[43manswer[49m[43m,[49m[43m 
+[49m[38;5;28;43mself[39;49m[43m.[49m[43mgateway_client[49m[43m,[49m[43m 
+[49m[38;5;28;43mself[39;49m[43m.[49m[43mtarget_id[49m[43m,[49m[43m 
+[49m[38;5;28;43mself[39;49m[43m.[49m[43mname[49m[43m)[49m
+[32m   1325[39m [38;5;28;01mfor[39;00m temp_arg [38;5;129;01min[39;00m temp_args:
+[32m   1326[39m     [38;5;28;01mif[39;00m [38;5;28mhasattr[39m(temp_arg, 
+[33m"[39m[33m_detach[39m[33m"[39m):
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\pyspark\errors\exceptions\captur
+ed.py:179[39m, in [36mcapture_sql_exception.<locals>.deco[39m[34m(*a, **kw)[39m
+[32m    177[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34mdeco[39m(*a: Any, **kw: Any) -> Any:
+[32m    178[39m     [38;5;28;01mtry[39;00m:
+[32m--> [39m[32m179[39m         [38;5;28;01mreturn[39;00m 
+[43mf[49m[43m([49m[43m*[49m[43ma[49m[43m,[49m[43m [49m[43m*[49m[43m*[49m[43mkw[49m[43m)[49m
+[32m    180[39m     [38;5;28;01mexcept[39;00m Py4JJavaError [38;5;28;01mas[39;00m e:
+[32m    181[39m         converted = convert_exception(e.java_exception)
+
+[36mFile [39m[32m~\AppData\Local\Programs\Python\Python311\Lib\site-packages\py4j\protocol.py:326[39m, in 
+[36mget_return_value[39m[34m(answer, gateway_client, target_id, name)[39m
+[32m    324[39m value = OUTPUT_CONVERTER[[38;5;28mtype[39m](answer[[32m2[39m:], gateway_client)
+[32m    325[39m [38;5;28;01mif[39;00m answer[[32m1[39m] == REFERENCE_TYPE:
+[32m--> [39m[32m326[39m     [38;5;28;01mraise[39;00m Py4JJavaError(
+[32m    327[39m         [33m"[39m[33mAn error occurred while calling [39m[38;5;132;01m{0}[39;00m[38;5;1
+32;01m{1}[39;00m[38;5;132;01m{2}[39;00m[33m.[39m[38;5;130;01m\n[39;00m[33m"[39m.
+[32m    328[39m         [38;5;28mformat[39m(target_id, [33m"[39m[33m.[39m[33m"[39m, name), value)
+[32m    329[39m [38;5;28;01melse[39;00m:
+[32m    330[39m     [38;5;28;01mraise[39;00m Py4JError(
+[32m    331[39m         [33m"[39m[33mAn error occurred while calling 
+[39m[38;5;132;01m{0}[39;00m[38;5;132;01m{1}[39;00m[38;5;132;01m{2}[39;00m[33m. 
+Trace:[39m[38;5;130;01m\n[39;00m[38;5;132;01m{3}[39;00m[38;5;130;01m\n[39;00m[33m"[39m.
+[32m    332[39m         [38;5;28mformat[39m(target_id, [33m"[39m[33m.[39m[33m"[39m, name, value))
+
+[31mPy4JJavaError[39m: An error occurred while calling o3782.saveAsTextFile.
+: org.apache.hadoop.mapred.FileAlreadyExistsException: Output directory 
+file:/F:/sunny_spark/saved_models/custom_transformers/AgeGroupTransformer/metadata already exists
+
+	at org.apache.hadoop.mapred.FileOutputFormat.checkOutputSpecs(FileOutputFormat.java:131)
+
+	at org.apache.spark.internal.io.HadoopMapRedWriteConfigUtil.assertConf(SparkHadoopWriter.scala:299)
+
+	at org.apache.spark.internal.io.SparkHadoopWriter$.write(SparkHadoopWriter.scala:71)
+
+	at org.apache.spark.rdd.PairRDDFunctions.$anonfun$saveAsHadoopDataset$1(PairRDDFunctions.scala:1091)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.PairRDDFunctions.saveAsHadoopDataset(PairRDDFunctions.scala:1089)
+
+	at org.apache.spark.rdd.PairRDDFunctions.$anonfun$saveAsHadoopFile$4(PairRDDFunctions.scala:1062)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.PairRDDFunctions.saveAsHadoopFile(PairRDDFunctions.scala:1027)
+
+	at org.apache.spark.rdd.PairRDDFunctions.$anonfun$saveAsHadoopFile$3(PairRDDFunctions.scala:1009)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.PairRDDFunctions.saveAsHadoopFile(PairRDDFunctions.scala:1008)
+
+	at org.apache.spark.rdd.PairRDDFunctions.$anonfun$saveAsHadoopFile$2(PairRDDFunctions.scala:965)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.PairRDDFunctions.saveAsHadoopFile(PairRDDFunctions.scala:963)
+
+	at org.apache.spark.rdd.RDD.$anonfun$saveAsTextFile$2(RDD.scala:1623)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.RDD.saveAsTextFile(RDD.scala:1623)
+
+	at org.apache.spark.rdd.RDD.$anonfun$saveAsTextFile$1(RDD.scala:1609)
+
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:410)
+
+	at org.apache.spark.rdd.RDD.saveAsTextFile(RDD.scala:1609)
+
+	at org.apache.spark.api.java.JavaRDDLike.saveAsTextFile(JavaRDDLike.scala:564)
+
+	at org.apache.spark.api.java.JavaRDDLike.saveAsTextFile$(JavaRDDLike.scala:563)
+
+	at org.apache.spark.api.java.AbstractJavaRDDLike.saveAsTextFile(JavaRDDLike.scala:45)
+
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+
+	at py4j.Gateway.invoke(Gateway.java:282)
+
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+
+
+

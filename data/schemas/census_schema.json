@@ -1,0 +1,38 @@
+{
+  "schema_name": "ACS_2024_PUMS_Selected_Features",
+  "source": "US Census Bureau — ACS 2024 1-Year PUMS",
+  "file": "dataset/dataset.csv",
+  "total_columns": 286,
+  "selected_features": [
+    {"name": "AGEP",     "type": "integer", "description": "Age",                            "range": "0-99"},
+    {"name": "SCHL",     "type": "integer", "description": "Educational attainment",          "range": "1-24"},
+    {"name": "SEX",      "type": "integer", "description": "Sex (1=Male, 2=Female)",          "range": "1-2"},
+    {"name": "MAR",      "type": "integer", "description": "Marital status",                  "range": "1-5"},
+    {"name": "WKHP",     "type": "integer", "description": "Hours worked per week",           "range": "1-99"},
+    {"name": "COW",      "type": "integer", "description": "Class of worker",                 "range": "1-9"},
+    {"name": "OCCP",     "type": "integer", "description": "Occupation code (SOC-based)",     "range": "10-9830"},
+    {"name": "JWMNP",    "type": "integer", "description": "Travel time to work (minutes)",   "range": "1-200"},
+    {"name": "HINS1",    "type": "integer", "description": "Health insurance (employer)",      "range": "1-2"},
+    {"name": "HINS2",    "type": "integer", "description": "Health insurance (direct)",        "range": "1-2"},
+    {"name": "HINS3",    "type": "integer", "description": "Medicare",                         "range": "1-2"},
+    {"name": "HINS4",    "type": "integer", "description": "Medicaid",                         "range": "1-2"},
+    {"name": "CIT",      "type": "integer", "description": "Citizenship status",               "range": "1-5"},
+    {"name": "NATIVITY", "type": "integer", "description": "Nativity (1=Native, 2=Foreign)",  "range": "1-2"},
+    {"name": "RAC1P",    "type": "integer", "description": "Race code",                        "range": "1-9"},
+    {"name": "DIS",      "type": "integer", "description": "Disability status",                "range": "1-2"},
+    {"name": "ESP",      "type": "integer", "description": "Employment status of parents",     "range": "0-6"},
+    {"name": "REGION",   "type": "integer", "description": "Census region",                    "range": "1-4"},
+    {"name": "STATE",    "type": "integer", "description": "State FIPS code",                  "range": "1-56"},
+    {"name": "DIVISION", "type": "integer", "description": "Census division",                  "range": "0-9"},
+    {"name": "MIG",      "type": "integer", "description": "Mobility status (1yr ago)",        "range": "1-3"},
+    {"name": "MIL",      "type": "integer", "description": "Military service",                 "range": "1-4"}
+  ],
+  "target": {
+    "name": "PINCP",
+    "type": "float",
+    "description": "Total personal income",
+    "binarized_as": "label",
+    "threshold": 50000,
+    "encoding": "1.0 if PINCP > 50000, else 0.0"
+  }
+}

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Spark
+checkpoints/
+metastore_db/
+derby.log
+spark-warehouse/
+*.crc
+_SUCCESS
+
+# Data (too large for git)
+dataset/
+data/census_parquet/
+*.csv
+*.zip
+*.parquet
+**/*.parquet/
+
+# Tableau parquet outputs (Spark-generated directories)
+tableau/bootstrap_ci.parquet/
+tableau/business_metrics.parquet/
+tableau/bottleneck_analysis.parquet/
+tableau/cost_performance.parquet/
+
+# Models
+saved_models/
+
+# MLflow
+mlruns/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.log
+
+# Generated charts
+*.png

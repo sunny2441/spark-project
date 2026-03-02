@@ -1,0 +1,78 @@
+# spark_config.yaml — Spark cluster and job configuration
+spark:
+  app_name: "Census_BigData_Pipeline"
+  master: "local[*]"   # Change to "yarn" or "spark://master:7077" for cluster
+
+  executor:
+    memory: "4g"
+    cores: 4
+    instances: 4
+
+  driver:
+    memory: "8g"
+    cores: 2
+
+  sql:
+    shuffle_partitions: 200
+    adaptive_enabled: true
+
+  memory:
+    offHeap_enabled: true
+    offHeap_size: "2g"
+    fraction: 0.6
+    storageFraction: 0.5
+
+  checkpoint_dir: "checkpoints"
+
+# Dataset configuration
+dataset:
+  source_url: "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_pus.zip"
+  raw_csv: "dataset/dataset.csv"
+  parquet_path: "data/census_parquet"
+  file_size_gb: 1.17
+  num_columns: 286
+
+# Feature configuration
+features:
+  selected_columns:
+    - AGEP      # Age
+    - SCHL      # Educational attainment
+    - SEX       # Sex
+    - MAR       # Marital status
+    - WKHP      # Hours worked per week
+    - COW       # Class of worker
+    - OCCP      # Occupation code
+    - JWMNP     # Travel time to work
+    - HINS1     # Health insurance (employer)
+    - HINS2     # Health insurance (direct)
+    - HINS3     # Medicare
+    - HINS4     # Medicaid
+    - CIT       # Citizenship status
+    - NATIVITY  # Nativity
+    - RAC1P     # Race
+    - DIS       # Disability status
+    - ESP       # Employment status of parents
+    - REGION    # Census region
+    - STATE     # State code
+    - DIVISION  # Census division
+    - MIG       # Mobility status
+    - MIL       # Military service
+  target: "PINCP"
+  target_threshold: 50000
+
+# Model configuration
+models:
+  algorithms:
+    - LogisticRegression
+    - RandomForestClassifier
+    - GBTClassifier
+    - LinearSVC
+  train_test_split: [0.8, 0.2]
+  random_seed: 42
+  cross_validation_folds: 3
+  cv_parallelism: 4
+
+# Output paths
+output:
+  saved_models: "saved_models/"
+  mlflow_tracking_uri: "mlruns/"

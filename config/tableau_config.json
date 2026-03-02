@@ -1,0 +1,107 @@
+{
+  "tableau_config": {
+    "project_name": "Census Income Classification — Big Data ML",
+    "data_sources": {
+      "predictions": "tableau/predictions.parquet",
+      "model_results": "tableau/model_results.parquet",
+      "feature_importance": "tableau/feature_importance.parquet",
+      "shap_values": "tableau/shap_values.parquet",
+      "eda_summary": "tableau/eda_summary.parquet",
+      "class_distribution": "tableau/class_distribution.parquet",
+      "scalability_analysis": "tableau/scalability_analysis.parquet",
+      "strong_scaling": "tableau/strong_scaling.parquet",
+      "weak_scaling": "tableau/weak_scaling.parquet",
+      "bottleneck_analysis": "tableau/bottleneck_analysis.parquet",
+      "cost_performance": "tableau/cost_performance.parquet",
+      "business_metrics": "tableau/business_metrics.parquet",
+      "bootstrap_ci": "tableau/bootstrap_ci.parquet"
+    },
+    "dashboards": {
+      "dashboard_1": {
+        "name": "Data Quality & Pipeline Monitoring",
+        "description": "Missing data analysis, class distribution, EDA summaries, pipeline execution timeline",
+        "data_sources": ["eda_summary", "class_distribution", "predictions"],
+        "sheets": [
+          "Missing Data Heatmap",
+          "Class Distribution Bar Chart",
+          "Feature Distribution Histograms",
+          "Pipeline Execution Timeline",
+          "Feature Correlation Heatmap"
+        ]
+      },
+      "dashboard_2": {
+        "name": "Model Performance & Feature Importance",
+        "description": "Model comparison, ROC curves, feature importance, SHAP, bootstrap confidence intervals",
+        "data_sources": ["model_results", "feature_importance", "shap_values", "bootstrap_ci"],
+        "sheets": [
+          "Model Accuracy Comparison",
+          "AUC-ROC Comparison",
+          "Feature Importance Rankings",
+          "SHAP Summary Plot",
+          "Bootstrap Confidence Intervals",
+          "Precision-Recall by Model"
+        ]
+      },
+      "dashboard_3": {
+        "name": "Business Insights & Recommendations",
+        "description": "Income prediction insights by demographics, business value metrics, profit analysis",
+        "data_sources": ["predictions", "business_metrics"],
+        "sheets": [
+          "Income Distribution by State",
+          "Age vs Income Prediction",
+          "Education Impact on Income",
+          "Demographic Segmentation",
+          "Expected Profit by Model",
+          "Cost-Benefit Decision Threshold"
+        ]
+      },
+      "dashboard_4": {
+        "name": "Scalability & Cost Analysis",
+        "description": "Partition scaling, execution times, resource utilization, I/O vs compute bottlenecks, cloud cost tradeoffs",
+        "data_sources": ["scalability_analysis", "strong_scaling", "weak_scaling", "bottleneck_analysis", "cost_performance"],
+        "sheets": [
+          "Strong Scaling Chart",
+          "Weak Scaling Chart",
+          "Partition vs Execution Time",
+          "Bottleneck Analysis (I/O vs Network vs Compute)",
+          "Cost-Performance Tradeoff",
+          "Cloud Cost Estimation by Configuration"
+        ]
+      }
+    },
+    "design": {
+      "color_palette": "Tableau 10",
+      "font": "Tableau Regular",
+      "mobile_responsive": true,
+      "tooltip_enabled": true,
+      "lod_expressions": true,
+      "parameter_controls": true,
+      "annotations": true,
+      "action_filters": true,
+      "dashboard_actions": [
+        "Click model in Dashboard 2 to filter predictions in Dashboard 3",
+        "Click state in Dashboard 3 to drill into demographic breakdown",
+        "Parameter: 'Classification Threshold' slider (0.3–0.7) in Dashboard 3"
+      ]
+    },
+    "lod_expressions": {
+      "model_avg_accuracy": "{ FIXED [model] : AVG([accuracy]) }",
+      "feature_avg_shap": "{ FIXED [feature] : AVG([shap_value]) }",
+      "state_prediction_rate": "{ FIXED [STATE] : AVG([prediction]) }",
+      "cluster_profit": "{ FIXED [model] : SUM([expected_profit]) }"
+    },
+    "connection_instructions": {
+      "step_1": "Open Tableau Desktop 2024.x",
+      "step_2": "Connect → More → Apache Parquet (requires Tableau 2024.1+ or Hyper API)",
+      "step_3": "Navigate to the tableau/ directory in this project",
+      "step_4": "Select each .parquet folder as a data source",
+      "step_5": "Create relationships between model_results, predictions on 'model' field",
+      "step_6": "Publish to Tableau Public: Server → Tableau Public → Save to Tableau Public"
+    },
+    "export_scripts": {
+      "convert_parquet_to_csv": "python scripts/export_tableau_csv.py",
+      "generate_hyper": "python scripts/export_hyper.py",
+      "run_all_exports": "python scripts/run_pipeline.py --tableau-only"
+    }
+  }
+}

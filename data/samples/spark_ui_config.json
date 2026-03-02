@@ -1,0 +1,16 @@
+{
+  "ui_url": "http://host.docker.internal:4040",
+  "app_name": "Census_BigData_Pipeline",
+  "spark_version": "3.5.7",
+  "master": "local[*]",
+  "default_parallelism": 24,
+  "optimization_config": {
+    "spark.driver.memory": "12g",
+    "spark.executor.memory": "4g",
+    "spark.sql.shuffle.partitions": "200",
+    "spark.memory.offHeap.enabled": "true",
+    "spark.memory.offHeap.size": "2g",
+    "spark.sql.adaptive.enabled": "true"
+  },
+  "instructions": "Open the UI URL above in a browser while running model training cells. Navigate to: Stages, Storage, Executors tabs and capture screenshots. Key metrics to capture: shuffle read/write MB, spill size, GC time, peak execution memory."
+}
